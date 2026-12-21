@@ -183,9 +183,11 @@ of the callback data agree within Monte Carlo error.
 
 Each program is compiled the first time it is needed, and the compiled
 model is stored in your user cache directory and reused in later
-sessions. Its file name includes a hash of the Stan file, the CmdStan
-version and the machine architecture, so the program is compiled again
-when the Stan file or the CmdStan version changes. See
+sessions. Its name includes a hash of the Stan file, the CmdStan version
+and the machine architecture, so the program is compiled again when the
+Stan file or the CmdStan version changes. With cmdstanr 1.0.0 and later,
+the compiled model is named after the Stan file, and this name is given
+to the folder that contains it. See
 [`?bayes_efron_compile`](https://joonho112.github.io/bayesEfron/reference/bayes_efron_compile.md)
 for where the directory is and how to clear it.
 

@@ -34,6 +34,12 @@
 
 ### Guides
 
+- [Installing bayesEfron and
+  CmdStan](https://joonho112.github.io/bayesEfron/articles/install.md):
+
+  Install the package, check it without CmdStan, install cmdstanr and
+  CmdStan, fit a first model, and find what to check when a step fails.
+
 - [Estimates, standard errors and site
   labels](https://joonho112.github.io/bayesEfron/articles/data-input.md):
 

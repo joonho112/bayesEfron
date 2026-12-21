@@ -104,14 +104,20 @@ describes.
 ## Fitting the model
 
 bayesEfron fits the model with CmdStan, which you can install through
-the cmdstanr package:
+the cmdstanr package. The second line below checks that a C++ toolchain
+is available, and the third builds CmdStan, which takes several minutes:
 
 ``` r
 
 install.packages("cmdstanr",
                  repos = c("https://stan-dev.r-universe.dev", getOption("repos")))
+cmdstanr::check_cmdstan_toolchain()
 cmdstanr::install_cmdstan()
 ```
+
+The [installation
+guide](https://joonho112.github.io/bayesEfron/articles/install.html)
+describes each step, and what to check when one fails.
 
 With the data prepared, fitting the model takes one call. We set `seed`
 so that the fit can be reproduced.
