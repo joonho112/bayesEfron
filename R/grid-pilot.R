@@ -124,9 +124,22 @@
     check_installed_fun(),
     error = function(err) .bef_abort_pilot(need, parent = err)
   )
+  # When CmdStan is there but the model cannot be compiled or prepared, the
+  # message says so instead of asking for CmdStan.
+  prepare <- paste(
+    "The rule \"pilot\" fits the model briefly to set the range of the grid,",
+    "and the model could not be prepared. `grid_method = \"paper_realdata\"`",
+    "gives the range that the rule starts from without a fit, and `support`",
+    "sets the end points directly."
+  )
+  # One handler: in tryCatch() a later handler would also catch an error
+  # raised by an earlier one.
   model <- tryCatch(
     model_fun(program = "efron_mix"),
-    bef_error = function(err) .bef_abort_pilot(need, parent = err)
+    bef_error = function(err) {
+      .bef_abort_pilot(if (inherits(err, "bef_cmdstan_missing")) need else prepare,
+                       parent = err)
+    }
   )
   L <- length(grid)
   data <- list(

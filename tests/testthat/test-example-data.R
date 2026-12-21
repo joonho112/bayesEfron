@@ -79,8 +79,9 @@ test_that("the three stored fits hold their data in order, keep 800 of 12,000 dr
     expect_identical(attr(fit$metadata, "program", exact = TRUE), "efron_mix")
     expect_null(attr(fit$metadata, "settings", exact = TRUE))
     expect_s3_class(attr(fit$metadata, "grid", exact = TRUE), "bef_grid")
-    expect_identical(attr(fit$metadata, "package_version", exact = TRUE),
-                     as.character(utils::packageVersion("bayesEfron")))
+    # The stored fits were made with version 0.4.0; version 0.4.1 changed how
+    # the model is compiled, not the fits.
+    expect_identical(attr(fit$metadata, "package_version", exact = TRUE), "0.4.0")
     expect_equal(unname(coef(fit)), site_summary(fit)$mean)
     expect_equal(confint(fit)$site, seq_len(nrow(dat)))
     expect_true(all(is.finite(confint(fit)$lower)))

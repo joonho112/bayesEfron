@@ -322,6 +322,38 @@ test_that("without CmdStan the rule stops and names the rules that need none", {
   expect_match(conditionMessage(err), "paper_realdata")
   expect_match(conditionMessage(err), "`support`", fixed = TRUE)
 
+  # CmdStan that is not found: the same message.
+  err <- tryCatch(
+    fit(d$y, d$s, grid = seq(-4, 4, length.out = 101L), seed = 1L,
+        check_installed_fun = function() invisible(TRUE),
+        model_fun = function(...) {
+          getFromNamespace(".bef_abort", "bayesEfron")("CmdStan was not found.",
+                                                       "bef_cmdstan_missing")
+        }),
+    error = identity
+  )
+  expect_s3_class(err, "bef_pilot_failed")
+  expect_match(conditionMessage(err), "needs CmdStan")
+  expect_s3_class(err$parent, "bef_cmdstan_missing")
+
+  # CmdStan is there but the model cannot be compiled: the message does not
+  # ask for CmdStan.
+  for (class in c("bef_compile_failed", "bef_cmdstanr_interface")) {
+    err <- tryCatch(
+      fit(d$y, d$s, grid = seq(-4, 4, length.out = 101L), seed = 1L,
+          check_installed_fun = function() invisible(TRUE),
+          model_fun = function(...) {
+            getFromNamespace(".bef_abort", "bayesEfron")("no model", class)
+          }),
+      error = identity
+    )
+    expect_s3_class(err, "bef_pilot_failed")
+    expect_match(conditionMessage(err), "could not be prepared")
+    expect_no_match(conditionMessage(err), "needs CmdStan")
+    expect_match(conditionMessage(err), "paper_realdata")
+    expect_s3_class(err$parent, class)
+  }
+
   # A sampler that fails is reported as a failure of the pilot fit.
   err <- tryCatch(
     fit(d$y, d$s, grid = seq(-4, 4, length.out = 101L), seed = 1L,

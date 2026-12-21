@@ -1,7 +1,7 @@
 Package: bayesEfron
 Type: Package
 Title: Fully Bayesian Deconvolution with Efron's Log-Spline Prior
-Version: 0.4.0
+Version: 0.4.1
 Authors@R: person("JoonHo", "Lee",
     role = c("aut", "cre", "cph"),
     email = "jlee296@ua.edu",
@@ -29,6 +29,7 @@ Imports:
     checkmate (>= 2.2.0),
     rlang (>= 1.1.0),
     digest (>= 0.6.30),
+    filelock (>= 1.0.3),
     ggplot2 (>= 3.4.0)
 Suggests:
     cmdstanr (>= 0.7.0),

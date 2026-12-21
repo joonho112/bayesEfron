@@ -1,0 +1,19 @@
+---
+title: "Installing bayesEfron and CmdStan"
+description: "Install the package, check it without CmdStan, install cmdstanr and CmdStan, fit a first model, and find what to check when a step fails."
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Installing bayesEfron and CmdStan}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r guide, echo = FALSE, results = "asis"}
+# The text of this article is inst/INSTALL.md, without its title. The file
+# of the source tree is read when it is there, so that an older installed
+# version of the package cannot supply the text.
+src <- file.path("..", "..", "inst", "INSTALL.md")
+guide <- readLines(if (file.exists(src)) src else system.file("INSTALL.md", package = "bayesEfron"))
+stopifnot(startsWith(guide[1], "# "))
+cat(guide[-1], sep = "\n")
+```

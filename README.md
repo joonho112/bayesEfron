@@ -23,33 +23,38 @@ uncertainty about the distribution ([Lee and Sui,
 
 ## Installation
 
-You can install bayesEfron from GitHub with:
+All commands below are typed in the R console. First install the package
+from GitHub:
 
 ``` r
 # install.packages("remotes")
-remotes::install_github("joonho112/bayesEfron")
+remotes::install_github("joonho112/bayesEfron@v0.4.1")
 ```
 
-The vignettes are on the [package
-website](https://joonho112.github.io/bayesEfron/). To install them with
-the package, you need knitr, rmarkdown and Pandoc (RStudio includes
-Pandoc). Then add `build_vignettes = TRUE` to the call above.
+The examples and vignettes use stored results, so they run as soon as
+the package is installed. A quick check is
+`bayesEfron::site_summary(bayesEfron::krw_fit)`, which returns one row
+for each of 97 firms. The vignettes are on the [package
+website](https://joonho112.github.io/bayesEfron/).
 
 Fitting a model also requires the cmdstanr package and CmdStan, neither
-of which is on CRAN:
+of which is on CRAN. In a new R session, install cmdstanr, check that a
+C++ toolchain is available, and build CmdStan:
 
 ``` r
 install.packages("cmdstanr",
                  repos = c("https://stan-dev.r-universe.dev", getOption("repos")))
+cmdstanr::check_cmdstan_toolchain()
 cmdstanr::install_cmdstan()
 ```
 
-CmdStan is built from source and needs a C++ toolchain. Use
-`cmdstanr::check_cmdstan_toolchain()` to check whether you have one. The
-cmdstanr [Getting started
-article](https://mc-stan.org/cmdstanr/articles/cmdstanr.html) describes
-the installation and points to the requirements for each operating
-system. The bayesEfron examples and vignettes run without CmdStan.
+`install_cmdstan()` installs the latest release of CmdStan, which takes
+several minutes. cmdstanr 1.0.0 and later require CmdStan 2.37.0 or
+later. The [installation
+guide](https://joonho112.github.io/bayesEfron/articles/install.html)
+(also in `inst/INSTALL.md`) gives each step in more detail, a way to
+install without remotes, what to check when a step fails, and the
+versions of cmdstanr and CmdStan with which this release was tested.
 
 ## Example
 

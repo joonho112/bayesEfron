@@ -12,10 +12,14 @@ bayes_efron_clear_cache(scope = "all")
 \arguments{
 \item{model_family}{Model family. Currently only \code{"RE"} is available.}
 
-\item{quiet}{If \code{TRUE} (the default), the compiler output is not shown.}
+\item{quiet}{If \code{TRUE} (the default), the output of the compiler is not
+shown, except its messages about errors.}
 
 \item{force_recompile}{If \code{TRUE}, compile the programs even if compiled
-models already exist.}
+models already exist. The new models replace the old ones in the cache,
+so other R sessions that use the same cache and are running the old
+ones can fail; give such work a cache of its own with
+\code{BAYESEFRON_CACHE_ROOT}.}
 
 \item{scope}{What to delete. \code{"all"} (the default) deletes the compiled
 models from the cache. The other values are deprecated and are
@@ -45,7 +49,30 @@ Compiled models are stored in \code{tools::R_user_dir("bayesEfron", "cache")}
 and reused in later sessions. A model is compiled again after an update
 of the package's Stan file or of CmdStan. To store the models somewhere
 else, e.g., on a cluster where the home directory is not writable, set
-the environment variable \code{BAYESEFRON_CACHE_ROOT}.
+the environment variable \code{BAYESEFRON_CACHE_ROOT}. With cmdstanr 1.0.0 and
+later the models are kept in the folder \code{cmdstanr-build} inside that
+directory. When several R sessions need a model that is not yet
+compiled, one session compiles it and the others wait, for at most ten
+minutes, and then use it. This needs a file system that supports file
+locks; on one that does not, as on some network drives, the package
+warns, and the sessions do not wait for one another. On some network
+drives, sessions on different computers do not wait for one another
+either, and there is no warning. On a cluster, call
+\code{bayes_efron_compile()} once before the jobs start, so that they find the
+models compiled. With earlier versions of cmdstanr each session compiles
+its own copy, and nothing waits.
+
+The cache is meant for one user. Keep it in a folder that no other user
+or program changes, since the package cannot guard against a folder that
+is replaced while a model is being compiled.
+
+\code{bayes_efron_clear_cache()} deletes only the files that the package
+wrote, and it leaves alone links and the models that another session is
+preparing. On a file system without file locks it cannot tell which
+models are being prepared, so it deletes those too, with a warning. A fit
+that is running in another session when its model is deleted can fail.
+It keeps the small files whose names end in \code{.lock}, with which the
+sessions wait for one another.
 
 \code{bayes_efron_compile()} requires the cmdstanr package and a working
 installation of CmdStan.

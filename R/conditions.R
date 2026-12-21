@@ -46,6 +46,8 @@
     class,
     bef_invalid_args = c("bef_invalid_args", "bef_pipeline_error", "bef_error"),
     bef_compile_failed = c("bef_compile_failed", "bef_pipeline_error", "bef_error"),
+    bef_cmdstan_missing = c("bef_cmdstan_missing", "bef_compile_failed", "bef_pipeline_error", "bef_error"),
+    bef_cmdstanr_interface = c("bef_cmdstanr_interface", "bef_compile_failed", "bef_pipeline_error", "bef_error"),
     bef_sampling_failed = c("bef_sampling_failed", "bef_pipeline_error", "bef_error"),
     bef_sampling_partial = c("bef_sampling_partial", "bef_pipeline_error", "bef_error"),
     bef_extraction_failed = c("bef_extraction_failed", "bef_pipeline_error", "bef_error"),

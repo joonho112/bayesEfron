@@ -17,7 +17,7 @@ skip_if_no_cmdstan <- function() {
 
   toolchain <- tryCatch(
     suppressMessages(suppressWarnings(
-      cmdstanr::check_cmdstan_toolchain(fix = FALSE, quiet = TRUE)
+      cmdstanr::check_cmdstan_toolchain(quiet = TRUE)
     )),
     error = function(err) FALSE
   )

@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       minimum:
-        description: "Also check with the oldest versions that DESCRIPTION declares (R 4.1, CmdStan 2.34)"
+        description: "Also check with the oldest versions that DESCRIPTION declares (R 4.1, CmdStan 2.34, with cmdstanr 0.8.0)"
         type: boolean
         default: false
 
@@ -79,7 +79,7 @@ jobs:
       - name: Install CmdStan
         if: matrix.config.stan && steps.cmdstan.outputs.cache-hit != 'true'
         run: |
-          cmdstanr::check_cmdstan_toolchain(fix = TRUE)
+          cmdstanr::check_cmdstan_toolchain()
           cmdstanr::install_cmdstan(cores = 2, version = Sys.getenv("CMDSTAN_VERSION"))
         shell: Rscript {0}
 
@@ -88,8 +88,10 @@ jobs:
           upload-snapshots: true
           build_args: 'c("--no-manual","--compact-vignettes=gs+qpdf")'
 
-  # The oldest versions of R and CmdStan that DESCRIPTION declares. The job
-  # runs only when the workflow is started by hand with `minimum` checked.
+  # The oldest versions of R and CmdStan that DESCRIPTION declares. cmdstanr
+  # 1.0.0 and later do not accept CmdStan releases older than 2.37.0, so the
+  # job installs cmdstanr 0.8.0. The job runs only when the workflow is
+  # started by hand with `minimum` checked.
   # It installs the packages that the package needs and those that its
   # tests and vignettes cannot do without; the tests of the other suggested
   # packages are skipped.
@@ -98,7 +100,7 @@ jobs:
 
     runs-on: ubuntu-latest
 
-    name: ubuntu-latest (R 4.1, CmdStan 2.34)
+    name: ubuntu-latest (R 4.1, CmdStan 2.34, cmdstanr 0.8.0)
 
     timeout-minutes: 90
 
@@ -125,7 +127,7 @@ jobs:
           dependencies: '"hard"'
           extra-packages: >
             any::rcmdcheck, any::testthat, any::knitr, any::rmarkdown,
-            any::withr, any::cli, any::loo, any::cmdstanr
+            any::withr, any::cli, any::loo, github::stan-dev/cmdstanr@v0.8.0
 
       - name: Restore CmdStan
         id: cmdstan
@@ -137,7 +139,7 @@ jobs:
       - name: Install CmdStan
         if: steps.cmdstan.outputs.cache-hit != 'true'
         run: |
-          cmdstanr::check_cmdstan_toolchain(fix = TRUE)
+          cmdstanr::check_cmdstan_toolchain()
           cmdstanr::install_cmdstan(cores = 2, version = Sys.getenv("CMDSTAN_VERSION"))
         shell: Rscript {0}
 

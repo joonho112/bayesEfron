@@ -1,3 +1,71 @@
+# bayesEfron 0.4.1
+
+This release makes the package work with cmdstanr 1.0.0. With the same
+data, seed, CmdStan and machine, a fit gives the same draws as with 0.4.0,
+whichever version of cmdstanr is installed. The exception is an `init`
+function whose values depend on more than the chain: cmdstanr 1.0.0 calls
+it fewer times than earlier versions, so a function that draws random
+numbers, or counts its calls, gives other initial values and other draws.
+A list of initial values, one per chain, gives the same draws.
+cmdstanr 1.0.0 needs posterior 1.8.0 or later, which can give other values
+of the tail effective sample size (`ess_tail`) for the same draws.
+
+## Bug fixes
+
+* With cmdstanr 1.0.0, `bayes_efron_fit()` and `bayes_efron_compile()`
+  stopped with "CmdStan failed to compile the bayesEfron Stan model", and
+  with the default grid method the error said that the pilot fit needs
+  CmdStan. cmdstanr 1.0.0 compiles a model when the model is created and no
+  longer accepts the arguments that bayesEfron used. The model is now
+  prepared in the way that the installed cmdstanr expects; cmdstanr 0.7.0
+  and later are supported, 1.0.0 included.
+* With cmdstanr 1.0.0 and later, each compiled model is kept in its own
+  folder inside the folder `cmdstanr-build` of the cache. The name of that
+  folder carries the hash of the Stan file, the CmdStan version and the
+  machine architecture.
+  With earlier versions of cmdstanr the cache is as before, and the models
+  that 0.4.0 compiled are used again. One cache can hold both kinds, so
+  cmdstanr can be updated or returned to an earlier version without
+  clearing the cache.
+* With cmdstanr 1.0.0 and later, when several R sessions need a model that
+  is not yet compiled, as when parallel workers start at once, one session
+  compiles it and the others wait for it, for at most ten minutes, and then
+  use it. The wait uses a file lock (with the new dependency filelock), so
+  a session that stops or crashes never leaves the others waiting. On a
+  file system without file locks, the package warns, gives the reason that
+  the system gave, and compiles without one. On some network drives,
+  sessions on different computers do not wait for one another, and there
+  is no warning; on a cluster, call `bayes_efron_compile()` once before the
+  jobs start. The cache is meant for one user.
+* `bayes_efron_clear_cache()` deleted every file in the cache folder whose
+  name began with `efron_re-` or `efron_mix-`. It now deletes only the
+  compiled models and the files written while compiling them, so other
+  files in a cache folder set with `BAYESEFRON_CACHE_ROOT` are kept. It
+  leaves alone links and the models that another session is preparing, and
+  it says which models it kept, and why. On a file system without file
+  locks it cannot tell which models are being prepared, so it deletes those
+  too, with a warning.
+* When CmdStan cannot be found, the error now states this and explains how
+  to install CmdStan or point cmdstanr to it. cmdstanr 1.0.0 and later do
+  not accept CmdStan releases older than 2.37.0. When CmdStan is there but
+  the model cannot be compiled, the error of the pilot fit no longer says
+  that CmdStan is needed. The two new error classes, `bef_cmdstan_missing`
+  and `bef_cmdstanr_interface`, inherit from `bef_compile_failed`.
+
+## Documentation
+
+* The new article "Installing bayesEfron and CmdStan" (also
+  `inst/INSTALL.md`) goes from installing the package to the first fit,
+  one step at a time. It gives a way to install without remotes, what to
+  check when a step fails, and the versions of cmdstanr and CmdStan with
+  which this release was tested. The installation section of the README
+  points to it.
+* cmdstanr 1.0.0 and later require CmdStan 2.37.0 or later. bayesEfron
+  still works with CmdStan 2.34.0 or later when an earlier version of
+  cmdstanr (0.7.0 or later) is installed. This release was tested on macOS
+  with R 4.6.0, with cmdstanr 1.0.0 and CmdStan 2.38.0, and with cmdstanr
+  0.8.0 and CmdStan 2.36.0 and 2.38.0.
+
 # bayesEfron 0.4.0
 
 The defaults of `bayes_efron_fit()` have changed, so the same data and seed

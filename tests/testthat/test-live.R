@@ -9,17 +9,35 @@ test_that("the model compiles and a short fit returns a complete object", {
   model <- bayes_efron_compile(quiet = TRUE, force_recompile = TRUE)
   expect_s3_class(model, "CmdStanModel")
   expect_true(file.exists(model$exe_file()))
-  expect_match(basename(model$exe_file()), "^efron_mix-[0-9a-f]{12}-cmdstan")
+  # Before cmdstanr 1.0.0 the name of the executable carries the hash, the
+  # CmdStan version and the architecture; from 1.0.0 the executable is named
+  # after the Stan file and the name of its folder carries them.
+  named <- function(exe) {
+    if (identical(getFromNamespace(".bef_cmdstanr_interface", "bayesEfron")(), "build")) {
+      basename(dirname(exe))
+    } else {
+      basename(exe)
+    }
+  }
+  expect_match(named(model$exe_file()), "^efron_mix-[0-9a-f]{12}-cmdstan")
   # The same call compiles the program of version 0.3.0.
   old <- getFromNamespace(".bef_model", "bayesEfron")(program = "efron_re")
   expect_true(file.exists(old$exe_file()))
-  expect_match(basename(old$exe_file()), "^efron_re-[0-9a-f]{12}-cmdstan")
+  expect_match(named(old$exe_file()), "^efron_re-[0-9a-f]{12}-cmdstan")
 
-  # A second call attaches to the same file without compiling again.
+  # A second call attaches to the same file without compiling again, and so
+  # does a new session, which finds the file in the cache.
   compiled_at <- file.mtime(model$exe_file())
   again <- bayes_efron_compile()
   expect_identical(again$exe_file(), model$exe_file())
   expect_identical(file.mtime(again$exe_file()), compiled_at)
+  # cmdstanr may write the path of an attached executable differently, e.g.,
+  # without a doubled slash, so the paths are compared after normalizePath().
+  models <- getFromNamespace(".bef_models", "bayesEfron")
+  rm(list = ls(models, all.names = TRUE), envir = models)
+  fresh <- bayes_efron_compile()
+  expect_identical(normalizePath(fresh$exe_file()), normalizePath(model$exe_file()))
+  expect_identical(file.mtime(fresh$exe_file()), compiled_at)
 
   fit <- suppressWarnings(bayes_efron_fit(
     theta_hat = c(-0.45, -0.1, 0, 0.25, 0.55),

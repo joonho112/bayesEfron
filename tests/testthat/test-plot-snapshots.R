@@ -6,11 +6,32 @@
 # testthat::snapshot_review().
 
 snapshot_plot <- function(title, plot) {
-  skip_on_cran()
-  skip_if_not_installed("vdiffr")
-  skip_if_not(identical(Sys.getenv("BAYESEFRON_SNAPSHOTS"), "true"),
-              "BAYESEFRON_SNAPSHOTS is not \"true\"")
+  withCallingHandlers({
+    skip_on_cran()
+    skip_if_not_installed("vdiffr")
+    skip_if_not(identical(Sys.getenv("BAYESEFRON_SNAPSHOTS"), "true"),
+                "BAYESEFRON_SNAPSHOTS is not \"true\"")
+  }, skip = function(cnd) keep_stored_pictures())
   vdiffr::expect_doppelganger(title, plot)
+}
+
+# When the comparisons are skipped, testthat would count the stored pictures
+# as unused and delete them at the end of a full run. Announcing them keeps
+# them. A skip ends its test_that() block, so the pictures of the later calls
+# in that block are announced here too.
+keep_stored_pictures <- function() {
+  for (file in list.files(test_path("_snaps", "plot-snapshots"), pattern = "[.]svg$")) {
+    testthat::announce_snapshot_file(name = file)
+  }
+}
+
+# The plots of loo results need the loo package; without it their pictures
+# are kept in the same way.
+skip_without_loo <- function() {
+  withCallingHandlers(
+    skip_if_not_installed("loo"),
+    skip = function(cnd) keep_stored_pictures()
+  )
 }
 
 test_that("plot_g() looks as stored", {
@@ -40,7 +61,7 @@ test_that("plot_diagnostics() looks as stored", {
 })
 
 test_that("plot_loo() looks as stored", {
-  skip_if_not_installed("loo")
+  skip_without_loo()
   fit <- plot_fit(12L, labels = TRUE)
   result <- suppressWarnings(loo::loo(fit))
   result$diagnostics$pareto_k <- seq(-0.1, 0.9, length.out = 12L)
@@ -51,7 +72,7 @@ test_that("plot() of a grid and of a comparison look as stored", {
   data <- plot_fit(12L)$metadata$data_list
   grid <- make_efron_grid(unname(data$theta_hat), data$sigma, grid_method = "paper_realdata")
   snapshot_plot("grid", plot(grid))
-  skip_if_not_installed("loo")
+  skip_without_loo()
   snapshot_plot("comparison", plot(plot_comparison()))
 })
 

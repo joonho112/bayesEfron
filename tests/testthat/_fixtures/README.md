@@ -49,3 +49,16 @@ depend on: the Stan file (by its SHA-256), the stanc option `O1`, CmdStan
 2.38.0, which writes eight significant digits, the compiler and the
 architecture. With any of these different, only agreement within Monte
 Carlo error can be expected.
+
+`ref-v040.rds` describes two short fits of version 0.4.0 to the 97 firms
+(two chains, 200 warmup and 100 sampling iterations each), one with point
+masses and the default rule for the grid and one with normal components.
+For each fit it keeps the grid, the names of the variables, a SHA-256 of
+every block of variables of the draws and the posterior means of the mean
+and standard deviation of g, but not the draws themselves. It was made with
+version 0.4.0 and cmdstanr 0.8.0, by a script that is not distributed; each
+fit was run twice and gave the same draws. The element `conditions` records
+the versions of the package, cmdstanr and CmdStan, the architecture and the
+platform; the compiler is not recorded. A test checks that the default
+program still gives the same draws where CmdStan and the platform are those
+of the reference, and compares summaries elsewhere.
