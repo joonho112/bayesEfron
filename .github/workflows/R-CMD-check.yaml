@@ -94,7 +94,8 @@ jobs:
   # started by hand with `minimum` checked.
   # It installs the packages that the package needs and those that its
   # tests and vignettes cannot do without; the tests of the other suggested
-  # packages are skipped.
+  # packages are skipped. ggplot2 4.0.0 and later need S7, which needs R 4.2,
+  # so the job installs ggplot2 3.5.2.
   minimum-versions:
     if: github.event_name == 'workflow_dispatch' && inputs.minimum
 
@@ -127,7 +128,8 @@ jobs:
           dependencies: '"hard"'
           extra-packages: >
             any::rcmdcheck, any::testthat, any::knitr, any::rmarkdown,
-            any::withr, any::cli, any::loo, github::stan-dev/cmdstanr@v0.8.0
+            any::withr, any::cli, any::loo, github::stan-dev/cmdstanr@v0.8.0,
+            ggplot2@3.5.2
 
       - name: Restore CmdStan
         id: cmdstan

@@ -238,12 +238,16 @@ test_that("files and folders of the user in the cache folder are left alone", {
   writeLines("x", file.path(folder, ".efron_mix.cmdstanr.json9c0d1e2f"))
   # A name that begins as the name of a compiled model.
   writeLines("x", file.path(root, "efron_re-aaaaaaaaaaaa-cmdstan2.38.0-arm64-backup"))
-  # A link with the name of a model folder, to a folder elsewhere.
+  # A link with the name of a model folder, to a folder elsewhere. On Windows
+  # it is a junction: Sys.readlink() does not see links there, and the
+  # clean-up of the temporary folder cannot remove the symbolic link that
+  # file.symlink() makes.
   outside <- withr::local_tempdir()
   writeLines("x", file.path(outside, "data.txt"))
   writeLines("x", file.path(outside, "efron_re"))
   link <- file.path(root, "cmdstanr-build", "efron_re-eeeeeeeeeeee-cmdstan2.38.0-arm64")
-  linked <- isTRUE(suppressWarnings(file.symlink(outside, link)))
+  make_link <- if (identical(.Platform$OS.type, "windows")) Sys.junction else file.symlink
+  linked <- isTRUE(suppressWarnings(make_link(outside, link)))
 
   expect_identical(suppressMessages(bayes_efron_clear_cache()), 3L)
   expect_true(file.exists(file.path(analysis, "notes.txt")))
@@ -258,7 +262,7 @@ test_that("files and folders of the user in the cache folder are left alone", {
   expect_true(file.exists(file.path(outside, "data.txt")))
   expect_true(file.exists(file.path(outside, "efron_re")))
   if (linked) {
-    expect_true(nzchar(Sys.readlink(link)))
+    expect_true(getFromNamespace(".bef_is_link", "bayesEfron")(link))
   }
 })
 
